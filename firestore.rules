@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny gate
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable static authentication helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Helper to validate RecapGroup model integrity on writes
+    function isValidRecapGroup(group) {
+      return group.name is string && group.name.size() > 0 && group.name.size() <= 200
+        && group.totalAmount is number
+        && group.userId == request.auth.uid;
+    }
+
+    // Helper to validate Invoice model integrity on writes
+    function isValidInvoice(invoice) {
+      return invoice.groupId is string
+        && invoice.pharmacyName is string && invoice.pharmacyName.size() > 0 && invoice.pharmacyName.size() <= 200
+        && invoice.invoiceDate is string && invoice.invoiceDate.size() <= 50
+        && invoice.invoiceNumber is string && invoice.invoiceNumber.size() <= 100
+        && invoice.amount is number
+        && invoice.userId == request.auth.uid;
+    }
+
+    // recap_groups collection rules
+    match /recap_groups/{groupId} {
+      allow create: if isSignedIn() && isValidRecapGroup(request.resource.data) && request.resource.data.userId == request.auth.uid;
+      allow get, update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      // Enforced list queries (we must check resource.data.userId)
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+      // nested invoices subcollection
+      match /invoices/{invoiceId} {
+        allow create: if isSignedIn() && isValidInvoice(request.resource.data) && request.resource.data.userId == request.auth.uid;
+        allow get, update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+        allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      }
+    }
+  }
+}

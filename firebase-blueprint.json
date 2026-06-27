@@ -1,0 +1,102 @@
+{
+  "entities": {
+    "RecapGroup": {
+      "title": "Recap Group",
+      "description": "Represents a grouped recap of pharmacy invoices",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique document ID of the recap group"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name or subject of the recap (e.g. Juni 2026)"
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "The total sum of all invoices in this recap group"
+        },
+        "userId": {
+          "type": "string",
+          "description": "The Firebase Auth UID of the owner"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last updated timestamp"
+        }
+      },
+      "required": [
+        "name",
+        "totalAmount",
+        "userId",
+        "createdAt"
+      ]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "An individual invoice/bill item from a pharmacy",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The unique document ID of the invoice"
+        },
+        "groupId": {
+          "type": "string",
+          "description": "Reference ID of the parent recap group"
+        },
+        "pharmacyName": {
+          "type": "string",
+          "description": "The pharmacy establishment name (e.g. FARZA FARMA)"
+        },
+        "invoiceDate": {
+          "type": "string",
+          "description": "The date listed on the invoice (e.g. 09/06/2026)"
+        },
+        "invoiceNumber": {
+          "type": "string",
+          "description": "The serial number of the invoice (e.g. 007511)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "The monetary amount of the invoice item"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        },
+        "userId": {
+          "type": "string",
+          "description": "The Firebase Auth UID of the owner"
+        }
+      },
+      "required": [
+        "groupId",
+        "pharmacyName",
+        "invoiceDate",
+        "invoiceNumber",
+        "amount",
+        "userId",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/recap_groups/{groupId}": {
+      "schema": "RecapGroup",
+      "description": "A collection containing recap groups for pharmacy invoices"
+    },
+    "/recap_groups/{groupId}/invoices/{invoiceId}": {
+      "schema": "Invoice",
+      "description": "Subcollection of invoices belonging to a specific recap group"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Rekapitulasi Tagihan Apotek",
+  "description": "Aplikasi web untuk merekap tagihan apotek dari foto menggunakan AI, mengelompokkannya secara otomatis, menyimpan ke cloud database (Firestore), dan mengekspor ke format Excel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
