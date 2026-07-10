@@ -135,13 +135,25 @@ export const saveRecapGroup = async (group: RecapGroup, invoices: Invoice[]): Pr
     // Fallback: Save to LocalStorage
     // For groups list
     const existingGroupsJson = localStorage.getItem("local_recap_groups") || "[]";
-    const existingGroups: RecapGroup[] = JSON.parse(existingGroupsJson);
+    let existingGroups: RecapGroup[] = [];
+    try {
+      existingGroups = JSON.parse(existingGroupsJson);
+    } catch (e) {
+      console.error("Failed to parse local_recap_groups:", e);
+      existingGroups = [];
+    }
     const updatedGroups = [finalizedGroup, ...existingGroups.filter(g => g.id !== group.id)];
     localStorage.setItem("local_recap_groups", JSON.stringify(updatedGroups));
 
     // For all invoices
     const existingInvoicesJson = localStorage.getItem("local_invoices") || "[]";
-    const existingInvoices: Invoice[] = JSON.parse(existingInvoicesJson);
+    let existingInvoices: Invoice[] = [];
+    try {
+      existingInvoices = JSON.parse(existingInvoicesJson);
+    } catch (e) {
+      console.error("Failed to parse local_invoices:", e);
+      existingInvoices = [];
+    }
     const updatedInvoices = [
       ...finalizedInvoices,
       ...existingInvoices.filter(i => i.groupId !== group.id)
@@ -166,7 +178,13 @@ export const getRecapGroups = async (): Promise<RecapGroup[]> => {
     }
   } else {
     const localGroupsJson = localStorage.getItem("local_recap_groups") || "[]";
-    const list: RecapGroup[] = JSON.parse(localGroupsJson);
+    let list: RecapGroup[] = [];
+    try {
+      list = JSON.parse(localGroupsJson);
+    } catch (e) {
+      console.error("Failed to parse local_recap_groups:", e);
+      list = [];
+    }
     return list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 };
@@ -186,7 +204,13 @@ export const getInvoicesForGroup = async (groupId: string): Promise<Invoice[]> =
     }
   } else {
     const localInvoicesJson = localStorage.getItem("local_invoices") || "[]";
-    const list: Invoice[] = JSON.parse(localInvoicesJson);
+    let list: Invoice[] = [];
+    try {
+      list = JSON.parse(localInvoicesJson);
+    } catch (e) {
+      console.error("Failed to parse local_invoices:", e);
+      list = [];
+    }
     return list.filter(inv => inv.groupId === groupId);
   }
 };

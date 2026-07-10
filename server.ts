@@ -48,9 +48,16 @@ async function startServer() {
       // Image data is passed as base64 string, remove headers if standard data URI
       const base64Data = image.replace(/^data:image\/\w+;base64,/, "");
       
+      // Dynamic MIME type extraction
+      let mimeType = "image/jpeg";
+      const mimeMatch = image.match(/^data:(image\/\w+);base64,/);
+      if (mimeMatch) {
+        mimeType = mimeMatch[1];
+      }
+      
       const imagePart = {
         inlineData: {
-          mimeType: "image/jpeg",
+          mimeType: mimeType,
           data: base64Data,
         },
       };
@@ -119,7 +126,19 @@ Untuk nomor faktur pendek (invoiceNumberShort), ambil digit-digit serial angka t
         throw new Error("No text content returned from Gemini model");
       }
 
-      const extractedData = JSON.parse(extractedText.trim());
+      // Safe markdown JSON parser block
+      let cleanJson = extractedText.trim();
+      if (cleanJson.startsWith("```json")) {
+        cleanJson = cleanJson.substring(7);
+      } else if (cleanJson.startsWith("```")) {
+        cleanJson = cleanJson.substring(3);
+      }
+      if (cleanJson.endsWith("```")) {
+        cleanJson = cleanJson.substring(0, cleanJson.length - 3);
+      }
+      cleanJson = cleanJson.trim();
+
+      const extractedData = JSON.parse(cleanJson);
       res.json({ success: true, data: extractedData });
     } catch (error) {
       console.error("Error processing bill recap:", error);
